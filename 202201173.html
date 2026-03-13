@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NUL Budget Advisor </title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1a2835;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d2b45 0%, #0a4a5e 50%, #0a7b6b 100%);
+    color: white;
+    padding: 32px 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .crest {
+    width: 66px; height: 66px; border-radius: 50%;
+    background: #c9963a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: bold; color: #0d2b45;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 4px rgba(201,150,58,.3);
+  }
+  .hdr-text h1 {
+    font-size: 26px; font-weight: bold; margin-bottom: 5px; letter-spacing: -.01em;
+  }
+  .hdr-text p  { font-size: 14px; opacity: .72; margin-bottom: 10px; }
+  .badge {
+    display: inline-block;
+    background: #c9963a; color: #0d2b45;
+    font-size: 11px; font-weight: bold;
+    padding: 4px 14px; border-radius: 20px;
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  /* ── INFO BAR ── */
+  .infobar {
+    background: #0a7b6b; color: white;
+    text-align: center; padding: 10px 16px; font-size: 13px;
+    font-weight: 500;
+  }
+  .infobar strong { color: #ffd700; }
+
+  /* ── MAIN WRAPPER ── */
+  .wrap {
+    max-width: 860px; margin: 0 auto; padding: 28px 16px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.09);
+    padding: 28px;
+    margin-bottom: 22px;
+  }
+
+  /* card title row — icon + label like the screenshot */
+  .card-title {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 22px;
+  }
+  .card-title .ico {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: #003366;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: white; flex-shrink: 0;
+  }
+  .card-title h2 {
+    font-size: 17px; font-weight: bold; color: #1a2835;
+  }
+
+  /* ── SECTION LABEL (small caps above chips) ── */
+  .section-label {
+    font-size: 11px; font-weight: bold;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: #6b7a8a; margin-bottom: 10px;
+  }
+
+  /* ── CHIPS ── */
+  .chips {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 22px;
+  }
+  .chip {
+    background: #f7f3ec;
+    border: 1.5px solid #e8e2d9;
+    border-radius: 30px;
+    padding: 8px 16px;
+    font-size: 13px; color: #1a2835;
+    cursor: pointer;
+    transition: all .18s;
+    white-space: nowrap;
+  }
+  .chip:hover  { border-color: #0a7b6b; color: #0a7b6b; background: #edf7f5; }
+  .chip.active { background: #0a7b6b; color: white; border-color: #0a7b6b; }
+
+  /* ── TEXT INPUT ROW ── */
+  .input-row {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  textarea {
+    flex: 1;
+    border: 1.5px solid #e8e2d9;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: Arial, sans-serif;
+    font-size: 14px; color: #1a2835;
+    resize: none; outline: none;
+    background: #f7f3ec;
+    transition: border-color .2s, background .2s;
+    line-height: 1.5;
+  }
+  textarea:focus { border-color: #0a7b6b; background: white; }
+  textarea::placeholder { color: #9aa5b0; }
+
+  .ask-btn {
+    background: #003366; color: white;
+    border: none; border-radius: 10px;
+    padding: 14px 28px;
+    font-size: 15px; font-weight: bold;
+    cursor: pointer; transition: background .2s;
+    align-self: stretch; white-space: nowrap;
+  }
+  .ask-btn:hover  { background: #0a7b6b; }
+  .ask-btn:active { opacity: .85; }
+
+  /* ── ADVISOR RESPONSE ── */
+  .response-box {
+    border-radius: 10px;
+    padding: 20px 22px;
+    border: 1.5px solid #e8e2d9;
+    background: #f7f3ec;
+    font-size: 14px; line-height: 1.75;
+    color: #1a2835;
+    min-height: 80px;
+    transition: all .3s;
+  }
+  .response-box.live { border-color: #0a7b6b; background: #f0faf8; }
+  .response-box.warn { border-color: #c0392b; background: #fff5f5; }
+  .response-box.idle { color: #9aa5b0; font-style: italic; }
+
+  .res-label-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .res-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #0a7b6b; flex-shrink: 0;
+  }
+  .res-dot.red { background: #c0392b; }
+  .res-label {
+    font-size: 11px; font-weight: bold;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: #0a7b6b;
+  }
+  .res-label.red { color: #c0392b; }
+
+  /* ── FOOD FINDER ── */
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block; font-size: 13px; font-weight: bold;
+    color: #333; margin-bottom: 5px;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%; padding: 10px 12px;
+    border: 1.5px solid #e8e2d9; border-radius: 8px;
+    font-size: 13px; color: #1a2835;
+    background: #f7f3ec; outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus { border-color: #0a7b6b; background: white; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 22px; border: none; border-radius: 8px;
+    font-size: 13px; font-weight: bold; cursor: pointer; transition: background .2s;
+  }
+  .btn-teal  { background: #0a7b6b; color: white; }
+  .btn-navy  { background: #003366; color: white; }
+  .btn-teal:hover { background: #085f52; }
+  .btn-navy:hover { background: #0055aa; }
+
+  /* menu grid */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px; margin-top: 14px;
+  }
+  .menu-card {
+    border: 1.5px solid #e8e2d9; border-radius: 10px;
+    padding: 14px; font-size: 13px; background: #fafafa;
+  }
+  .menu-card.good { border-color: #0a7b6b; background: #f0faf8; }
+  .menu-card h3 { font-size: 14px; color: #003366; margin-bottom: 5px; }
+  .menu-card .price { font-weight: bold; color: #0a7b6b; font-size: 15px; margin-bottom:6px; }
+  .menu-card .items { color: #555; font-size: 12px; line-height: 1.6; }
+  .tag {
+    display: inline-block; font-size: 10px; font-weight: bold;
+    padding: 2px 8px; border-radius: 10px; margin: 3px 2px 0 0;
+  }
+  .tag-green { background: #d4edda; color: #155724; }
+  .tag-blue  { background: #d1ecf1; color: #0c5460; }
+  .tag-red   { background: #f8d7da; color: #721c24; }
+
+  /* ── BUDGET METERS ── */
+  .meter { margin-bottom: 14px; }
+  .meter-top {
+    display: flex; justify-content: space-between;
+    font-size: 13px; margin-bottom: 5px;
+  }
+  .meter-bar { height: 12px; border-radius: 6px; background: #e8e2d9; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 6px; transition: width .5s; }
+
+  /* ── VENDOR TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #003366; color: white; padding: 9px 10px; text-align: left; }
+  td { padding: 7px 10px; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: #f7f9fc; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 20px;
+    font-size: 12px; color: #aaa;
+    border-top: 1px solid #e8e2d9;
+  }
+
+  @media (max-width: 600px) {
+    .input-row { flex-direction: column; }
+    .ask-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crest">N</div>
+  <div class="hdr-text">
+    <h1>NUL Budget Advisor</h1>
+    <p>First-Year Student Financial Planning Expert System</p>
+    <span class="badge"> Expert Systems</span>
+  </div>
+</header>
+
+<div class="infobar">
+  Monthly NMDS Stipend: <strong>M1,350</strong> &nbsp;|&nbsp;
+  Rent: <strong>Paid by NMDS directly</strong> &nbsp;|&nbsp;
+  Transport: <strong>Not needed</strong> (on-campus) &nbsp;|&nbsp;
+  Food: <strong>Vendors only</strong> (no cooking allowed)
+</div>
+
+<div class="wrap">
+
+  <!-- ═══════════════════════════════════════
+       CARD 1 — ASK THE BUDGET ADVISOR
+  ════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-title">
+      <div class="ico">?</div>
+      <h2>Ask the Budget Advisor</h2>
+    </div>
+
+    <div class="section-label">Quick Query Shortcuts</div>
+    <div class="chips">
+      <div class="chip" onclick="pickChip(this,0)">🍛 Am I overspending on food vendors?</div>
+      <div class="chip" onclick="pickChip(this,1)">💰 How to split my M1,350 stipend</div>
+      <div class="chip" onclick="pickChip(this,2)">✂️ What to cut first</div>
+      <div class="chip" onclick="pickChip(this,3)">🎉 Can I afford entertainment this month?</div>
+      <div class="chip" onclick="pickChip(this,4)">🏦 How much to save with Standard Bank / FNB</div>
+    </div>
+
+    <div class="section-label">Or type your own question</div>
+    <div class="input-row">
+      <textarea id="qText" rows="3"
+        placeholder="e.g. Can I afford to eat at Maretha every day on my M1,350 stipend?"></textarea>
+      <button class="ask-btn" onclick="submitQuery()">Ask ›</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CARD 2 — ADVISOR RESPONSE
+  ════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-title">
+      <div class="ico" style="background:#0a7b6b;">✓</div>
+      <h2>Advisor Response</h2>
+    </div>
+    <div id="responseBox" class="response-box idle">
+      Select a quick query shortcut above or type your own question, then click <strong>Ask</strong> to get advice.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CARD 3 — WHERE CAN I EAT FOR UNDER M50
+  ════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-title">
+      <div class="ico" style="background:#c9963a;">🍽</div>
+      <h2>Where Can I Eat for Under M50?</h2>
+    </div>
+
+    <div class="form-group">
+      <label>My budget for this meal (M):</label>
+      <input type="number" id="mealBudget" placeholder="e.g. 30" min="1" max="200"/>
+    </div>
+    <div class="form-group">
+      <label>Meal time:</label>
+      <select id="mealTime">
+        <option value="any">Any time</option>
+        <option value="breakfast">Breakfast</option>
+        <option value="lunch">Lunch</option>
+        <option value="supper">Supper / Snack</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-teal" onclick="findFood()">🔍 Find Affordable Vendors</button>
+      <button class="btn btn-navy" onclick="clearFood()">Clear</button>
+    </div>
+    <div id="foodResult"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CARD 4 — LIVE BUDGET METER
+  ════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-title">
+      <div class="ico">📊</div>
+      <h2>Live Budget Meter</h2>
+    </div>
+    <p style="font-size:13px; color:#6b7a8a; margin-bottom:18px;">
+      Enter your spending below and click <strong>Check My Budget</strong> to see how you are tracking.
+    </p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px;">
+      <div class="form-group" style="margin:0;">
+        <label>Food spending (M)</label>
+        <input type="number" id="mFood" placeholder="e.g. 600"/>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Entertainment (M)</label>
+        <input type="number" id="mEnt" placeholder="e.g. 80"/>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Shopping (M)</label>
+        <input type="number" id="mShop" placeholder="e.g. 150"/>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:18px;">
+      <button class="btn btn-teal" onclick="updateMeters()">Check My Budget</button>
+      <button class="btn btn-navy" onclick="clearMeters()">Clear</button>
+    </div>
+
+    <div class="meter">
+      <div class="meter-top">
+        <span>🍛 Food (vendors)</span>
+        <span id="foodPct" style="font-weight:bold;">—</span>
+      </div>
+      <div class="meter-bar">
+        <div class="meter-fill" id="foodFill" style="width:0%; background:#e74c3c;"></div>
+      </div>
+    </div>
+    <div class="meter">
+      <div class="meter-top">
+        <span>🎉 Entertainment</span>
+        <span id="entPct" style="font-weight:bold;">—</span>
+      </div>
+      <div class="meter-bar">
+        <div class="meter-fill" id="entFill" style="width:0%; background:#9b59b6;"></div>
+      </div>
+    </div>
+    <div class="meter">
+      <div class="meter-top">
+        <span>🛍️ Shopping</span>
+        <span id="shopPct" style="font-weight:bold;">—</span>
+      </div>
+      <div class="meter-bar">
+        <div class="meter-fill" id="shopFill" style="width:0%; background:#f39c12;"></div>
+      </div>
+    </div>
+    <div id="meterAdvice" style="display:none; margin-top:14px; padding:12px 14px;
+      border-radius:8px; font-size:13px; line-height:1.6;"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CARD 5 — VENDOR REFERENCE TABLE
+  ════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-title">
+      <div class="ico">📋</div>
+      <h2>NUL Campus Vendor Reference</h2>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Vendor / Place</th><th>Est. Cost Range</th><th>Priority</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>🍛 Food</td><td>Cafeteria Bakery</td><td>M10 – M30</td><td>✅ High – Cheapest</td></tr>
+        <tr><td>🍛 Food</td><td>Student burger</td><td>M10 – M25</td><td>✅ High – Snacks</td></tr>
+        <tr><td>🍛 Food</td><td>Abuty Oupa</td><td>M15 – M35</td><td>✅ High – Essential</td></tr>
+        <tr><td>🍛 Food</td><td>Maretha</td><td>M15 – M40</td><td>✅ High – Essential</td></tr>
+        <tr><td>🍛 Food</td><td>Ausi Khahly</td><td>M15 – M35</td><td>✅ High – Essential</td></tr>
+        <tr><td>🍛 Food</td><td>Hot Spot</td><td>M15 – M35</td><td>✅ High – Essential</td></tr>
+        <tr><td>🍛 Food</td><td>Chilly Bites</td><td>M15 – M35</td><td>🟡 Medium</td></tr>
+        <tr><td>🍛 Food</td><td>Mozales</td><td>M20 – M40</td><td>✅ High – Essential</td></tr>
+        <tr><td>🍛 Food</td><td>The Nile</td><td>M20 – M45</td><td>✅ High – Essential</td></tr>
+        <tr><td>🍛 Food</td><td>Pius</td><td>M20 – M45</td><td>🟡 Medium</td></tr>
+        <tr><td>🍛 Food</td><td>Boshanyaneng</td><td>M20 – M40</td><td>🟡 Medium</td></tr>
+        <tr><td>🍛 Food</td><td>OB Joint</td><td>M25 – M50</td><td>🟡 Medium – Occasional</td></tr>
+        <tr><td>🍛 Food</td><td>The Edge</td><td>M25 – M50</td><td>🟡 Medium – Occasional</td></tr>
+        <tr><td>🍛 Food</td><td>Chisanyama</td><td>M25 – M55</td><td>🔴 Low – Expensive treat</td></tr>
+        <tr><td>🎉 Entertainment</td><td>Lechoeneng</td><td>M20 – M60</td><td>🔴 Low – Optional</td></tr>
+        <tr><td>🎉 Entertainment</td><td>vatican</td><td>M30 – M70</td><td>🔴 Low – Optional</td></tr>
+        <tr><td>🎉 Entertainment</td><td>Ha Motjopo</td><td>M30 – M80</td><td>🔴 Low – Optional</td></tr>
+        <tr><td>🎉 Entertainment</td><td>Cases</td><td>M40 – M100</td><td>🔴 Low – Cut first</td></tr>
+        <tr><td>🎉 Entertainment</td><td>Roberto</td><td>M50 – M100</td><td>🔴 Low – Cut first</td></tr>
+        <tr><td>🎉 Entertainment</td><td>Mirrors</td><td>M50 – M120</td><td>🔴 Low – Cut first</td></tr>
+        <tr><td>🛍️ Shopping</td><td>Machaeneng a Matebesi</td><td>M20 – M80</td><td>🟡 Medium – Cheapest</td></tr>
+        <tr><td>🛍️ Shopping</td><td>Thoole</td><td>M30 – M120</td><td>🟡 Medium</td></tr>
+        <tr><td>🛍️ Shopping</td><td>Makuleng</td><td>M30 – M100</td><td>🟡 Medium</td></tr>
+        <tr><td>🛍️ Shopping</td><td>Machaeneng</td><td>M50 – M150</td><td>🟡 Medium</td></tr>
+        <tr><td>🛍️ Shopping</td><td>Bra Sthaba</td><td>M50 – M200</td><td>🟡 Medium – Necessities</td></tr>
+        <tr><td>🛍️ Shopping</td><td>Usave</td><td>M50 – M200</td><td>🟡 Medium</td></tr>
+        <tr><td>🏦 Savings</td><td>Standard Bank</td><td>Save M100+/month</td><td>✅ High – Recommended</td></tr>
+        <tr><td>🏦 Savings</td><td>Post Bank</td><td>Save M50+/month</td><td>✅ High – Recommended</td></tr>
+        <tr><td>🏦 Savings</td><td>Netbank</td><td>Save M50+/month</td><td>✅ High</td></tr>
+        <tr><td>🏦 Savings</td><td>FNB</td><td>Save M50+/month</td><td>🟡 Medium</td></tr>
+        <tr><td>🏦 Savings</td><td>Eco Cash Merchant</td><td>Fees apply</td><td>🔴 Low – Avoid</td></tr>
+        <tr><td>🏦 Savings</td><td>Mpesa Merchant</td><td>Fees apply</td><td>🔴 Low – Avoid</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- end wrap -->
+
+<footer>
+  Malomile Ramochele &nbsp;|&nbsp; 202201173 &nbsp;|&nbsp;
+  CS4434 Expert Systems &nbsp;|&nbsp; National University of Lesotho
+</footer>
+
+<script>
+
+// ══════════════════════════════════════
+// VENDOR DATA FOR FOOD FINDER
+// ══════════════════════════════════════
+const VENDORS = [
+  { name:"Cafeteria Bakery", min:10, max:30, tags:["Cheapest on campus","Breakfast & Lunch"],
+    times:["breakfast","lunch","any"],
+    meals:["Pap & gravy — M10","Tea & bread — M12","Rice & veg — M15","Pap & beans — M18"] },
+  { name:"Student burger", min:10, max:25, tags:["Quick snacks","Very affordable"],
+    times:["breakfast","supper","any"],
+    meals:["Chips — M10","Vetkoek — M12","Scones — M10","Juice & snack combo — M20"] },
+  { name:"Abuty Oupa", min:15, max:35, tags:["Good value","Filling portions"],
+    times:["lunch","supper","any"],
+    meals:["Bread & polony — M15","Pap & chicken — M30","Rice & stew — M25"] },
+  { name:"Maretha", min:15, max:40, tags:["Popular","All meals available"],
+    times:["breakfast","lunch","supper","any"],
+    meals:["Tea & bread — M15","Pap & veg — M20","Pap & beef — M35","Rice & fish — M30"] },
+  { name:"Ousi Khahly", min:15, max:35, tags:["Home-cooked feel"],
+    times:["lunch","supper","any"],
+    meals:["Vetkoek & mince — M25","Pap & chicken — M30","Rice & beans — M20"] },
+  { name:"Hot Spot", min:15, max:35, tags:["Filling portions"],
+    times:["breakfast","lunch","any"],
+    meals:["Bread & egg — M15","Pap & stew — M30","Rice & chicken — M35"] },
+  { name:"Chilly Bites", min:15, max:35, tags:["Fast food style"],
+    times:["lunch","supper","any"],
+    meals:["Polony roll — M15","Chips & chicken — M30","Grilled chicken — M35"] },
+  { name:"Mozales", min:20, max:40, tags:["Popular lunch spot"],
+    times:["lunch","any"],
+    meals:["Chips & polony — M20","Pap & beef — M35","Rice & fish — M40"] },
+  { name:"The Nile", min:20, max:45, tags:["Late meals available"],
+    times:["supper","any"],
+    meals:["Pap & chicken — M45","Rice & stew — M30","Full plate pap & meat — M40"] },
+  { name:"Pius", min:20, max:45, tags:["Varied menu"],
+    times:["lunch","supper","any"],
+    meals:["Rice & beans — M20","Pap & stew — M30","Grilled chicken — M45"] },
+  { name:"Boshanyaneng", min:20, max:40, tags:["Affordable"],
+    times:["lunch","supper","any"],
+    meals:["Bread & polony — M20","Pap & chicken — M35","Rice & veg — M20"] },
+  { name:"OB Joint", min:25, max:50, tags:["Hearty meals"],
+    times:["lunch","supper","any"],
+    meals:["Chips & egg — M25","Pap & beef — M45","Rice & chicken — M50"] },
+  { name:"The Edge", min:25, max:50, tags:["Near residence"],
+    times:["lunch","supper","any"],
+    meals:["Chips & polony — M25","Pap & meat — M45","Rice & fish — M50"] },
+  { name:"Chisanyama", min:25, max:55, tags:["Treat — budget carefully"],
+    times:["supper","any"],
+    meals:["Pap & braai — M50","Chicken — M45","Grilled meat — M55"] },
+];
+
+// ══════════════════════════════════════
+// QUERY ANSWERS
+// ══════════════════════════════════════
+const QUERIES = [
+  "Am I spending too much money on meal vendors like Maretha and The Niie?",
+  "How should I divide my M1,350 stipend between food vendors, shopping, entertainment, and savings?",
+  "Which expenses should I reduce first if I am running out of money?",
+  "Can I afford to go to entertainment spots like Mirrors or Cases this month?",
+  "How much should I save using Standard Bank or FNB each month?"
+];
+
+const ANSWERS = [
+  {
+    label: "Overspending on Food Vendors?",
+    warn: false,
+    text: `If your total monthly spending at vendors like <strong>Maretha, The Nile, and Mozales</strong> exceeds <strong>M950 (70% of M1,350)</strong>, you are overspending.<br><br>
+    <strong>Safe daily food limit: M40/day</strong> — Breakfast ~M15 + Lunch ~M25.<br><br>
+    <strong>Cheapest vendors to use when budget is tight:</strong><br>
+    🟢 Cafeteria Bakery — from M10 &nbsp;|&nbsp; Student burger — from M10 &nbsp;|&nbsp; Abuty Oupa — from M15<br><br>
+    Avoid <strong>Chisanyama</strong> (from M25) and <strong>OB Joint</strong> (from M25) at end of month.`
+  },
+  {
+    label: "Splitting Your M1,350 Stipend",
+    warn: false,
+    text: `Recommended monthly split of your <strong>M1,350 stipend</strong>:<br><br>
+    🍛 <strong>Food vendors</strong> (Maretha, Cafeteria Bakery, Mozales, etc.) — <strong>M950 (70%)</strong><br>
+    🛍️ <strong>Shopping essentials</strong> (Bra Sthaba, Thoole, Machaeneng a Matebesi) — <strong>M180 (13%)</strong><br>
+    📱 <strong>Airtime & Data</strong> — <strong>M130 (10%)</strong><br>
+    🏦 <strong>Savings</strong> (Standard Bank or Post Bank) — <strong>M100 (7%)</strong><br>
+    🎉 <strong>Entertainment</strong> (Mirrors, Cases, Vatican) — <strong>M0 unless all above covered</strong><br><br>
+    Total: M1,360 — adjust food slightly if needed. <strong>Entertainment is always last.</strong>`
+  },
+  {
+    label: "What to Cut First",
+    warn: false,
+    text: `Cut expenses in this exact order:<br><br>
+    <strong>1. Entertainment</strong> — Stop going to Mirrors, Cases, Vatican, Ha Motjopo immediately<br>
+    <strong>2. Expensive food vendors</strong> — Swap OB Joint & Chisanyama for Cafeteria Bakery (M10) or Student burger (M10)<br>
+    <strong>3. Shopping</strong> — Only buy from the cheapest options: Machaeneng a Matebesi & Thoole<br>
+    <strong>4. Data bundle</strong> — Cancel it, use campus Wi-Fi only (saves M100)<br>
+    <strong>5. Airtime</strong> — Switch to WhatsApp over Wi-Fi only<br><br>
+    ❌ <strong>Never cut:</strong> essential meals below 2 per day, or medication.`
+  },
+  {
+    label: "Can I Afford Entertainment?",
+    warn: false,
+    text: `You can only go to entertainment spots if <strong>all three conditions</strong> are met:<br><br>
+    ✅ Food spending is under M950 this month<br>
+    ✅ Shopping is under M180 this month<br>
+    ✅ You have already saved at least M100<br><br>
+    If yes — choose the <strong>cheaper entertainment options first:</strong><br>
+    🟢 Lechaeneng (from M20) &nbsp;|&nbsp; Uobiosi (from M30) &nbsp;|&nbsp; Ha Motjopo (from M30)<br><br>
+    Avoid <strong>Mirrors (M50+)</strong> and <strong>Cassos (M40+)</strong> unless you have money left over after saving.`
+  },
+  {
+    label: "Saving with Standard Bank / FNB",
+    warn: false,
+    text: `Save at least <strong>M100/month</strong> — transfer it the <strong>same day your stipend arrives</strong>, before you spend anything.<br><br>
+    🏦 <strong>Best options:</strong> Standard Bank or Post Bank (low fees)<br>
+    🟡 <strong>Also fine:</strong> FNB or Netbank<br>
+    ❌ <strong>Avoid:</strong> Eco Cash Merchant & Mpesa Merchant — transaction fees eat into your savings<br><br>
+    After one full semester (4 months) saving M100/month = <strong>M400 emergency fund</strong>.<br>
+    After one full year = <strong>M800</strong> — enough to survive a full month if your stipend is delayed.`
+  }
+];
+
+let activeChip = null;
+
+function pickChip(el, idx) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeChip = idx;
+  document.getElementById('qText').value = QUERIES[idx];
+}
+
+function submitQuery() {
+  const text = document.getElementById('qText').value.trim();
+  const box  = document.getElementById('responseBox');
+
+  if (!text) {
+    box.className = 'response-box idle';
+    box.innerHTML = 'Please select a query shortcut or type a question first.';
+    return;
+  }
+
+  box.className = 'response-box idle';
+  box.innerHTML = '⏳ Consulting the advisor…';
+
+  setTimeout(() => {
+    let r = null;
+    if (activeChip !== null) {
+      r = ANSWERS[activeChip];
+    } else {
+      const q = text.toLowerCase();
+      if (q.includes('overspend') || q.includes('too much') || q.includes('food') || q.includes('vendor') || q.includes('maretha') || q.includes('meal'))
+        r = ANSWERS[0];
+      else if (q.includes('split') || q.includes('divide') || q.includes('distribut') || q.includes('allocat') || q.includes('stipend'))
+        r = ANSWERS[1];
+      else if (q.includes('cut') || q.includes('reduce') || q.includes('running out') || q.includes('sacrifice'))
+        r = ANSWERS[2];
+      else if (q.includes('afford') || q.includes('entertainment') || q.includes('mirror') || q.includes('cassos') || q.includes('vibes'))
+        r = ANSWERS[3];
+      else if (q.includes('save') || q.includes('saving') || q.includes('bank') || q.includes('fnb') || q.includes('standard'))
+        r = ANSWERS[4];
+    }
+
+    if (r) {
+      box.className = 'response-box ' + (r.warn ? 'warn' : 'live');
+      box.innerHTML = `
+        <div class="res-label-row">
+          <div class="res-dot ${r.warn ? 'red' : ''}"></div>
+          <div class="res-label ${r.warn ? 'red' : ''}">${r.label}</div>
+        </div>
+        ${r.text}`;
+    } else {
+      box.className = 'response-box idle';
+      box.innerHTML = `Could not match your question. Try keywords like <strong>food</strong>, <strong>split</strong>, <strong>cut</strong>, <strong>entertainment</strong>, or <strong>save</strong> — or use the quick shortcuts above.`;
+    }
+  }, 500);
+}
+
+// clear chips when typing manually
+document.getElementById('qText').addEventListener('input', () => {
+  activeChip = null;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+});
+
+// ══════════════════════════════════════
+// FOOD FINDER
+// ══════════════════════════════════════
+function findFood() {
+  const budget = parseFloat(document.getElementById('mealBudget').value) || 50;
+  const time   = document.getElementById('mealTime').value;
+  const el     = document.getElementById('foodResult');
+
+  const canAfford  = VENDORS.filter(v => v.min <= budget && (time === 'any' || v.times.includes(time)));
+  const cantAfford = VENDORS.filter(v => v.min >  budget && (time === 'any' || v.times.includes(time)));
+
+  if (canAfford.length === 0) {
+    el.innerHTML = `<p style="color:#c0392b; margin-top:14px; font-size:13px;">
+      ⚠️ No vendors found within M${budget}. Try increasing your budget or selecting "Any time".</p>`;
+    return;
+  }
+
+  let html = `<p style="color:#0a7b6b; font-weight:bold; font-size:13px; margin-top:14px;">
+    ✅ ${canAfford.length} vendor(s) you can afford with M${budget}:</p>
+    <div class="menu-grid">`;
+
+  canAfford.forEach(v => {
+    const affordable = v.meals.filter(m => {
+      const p = parseInt(m.match(/M(\d+)/)?.[1]);
+      return p <= budget;
+    });
+    html += `<div class="menu-card good">
+      <span class="tag tag-green">Under M${budget}</span>
+      <h3>${v.name}</h3>
+      <div class="price">From M${v.min}</div>
+      <div class="items">${(affordable.length ? affordable : [v.meals[0]]).join('<br>')}</div>
+      <div style="margin-top:6px;">${v.tags.map(t => `<span class="tag tag-blue">${t}</span>`).join(' ')}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  if (cantAfford.length) {
+    html += `<p style="color:#c0392b; font-size:12px; font-weight:bold; margin-top:14px;">
+      ❌ ${cantAfford.length} vendor(s) above your M${budget} budget — avoid today:</p>
+      <p style="font-size:12px; color:#888; margin-top:4px; line-height:1.8;">
+      ${cantAfford.map(v => `${v.name} (from M${v.min})`).join(' &nbsp;·&nbsp; ')}</p>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function clearFood() {
+  document.getElementById('mealBudget').value = '';
+  document.getElementById('mealTime').value = 'any';
+  document.getElementById('foodResult').innerHTML = '';
+}
+
+// ══════════════════════════════════════
+// BUDGET METERS
+// ══════════════════════════════════════
+function updateMeters() {
+  const stip = 1350;
+  const food = parseFloat(document.getElementById('mFood').value) || 0;
+  const ent  = parseFloat(document.getElementById('mEnt').value)  || 0;
+  const shop = parseFloat(document.getElementById('mShop').value) || 0;
+  const total = food + ent + shop;
+
+  setMeter('foodFill','foodPct', food, stip, '#e74c3c');
+  setMeter('entFill', 'entPct',  ent,  stip, '#9b59b6');
+  setMeter('shopFill','shopPct', shop, stip, '#f39c12');
+
+  const adv = document.getElementById('meterAdvice');
+  adv.style.display = 'block';
+  if (total > stip) {
+    adv.style.background = '#fff5f5'; adv.style.borderLeft = '4px solid #c0392b';
+    adv.innerHTML = `⚠️ <strong>Overspending!</strong> You have spent M${total} — M${total-stip} more than your M${stip} stipend. Cut entertainment immediately and switch to Cafeteria Baki (M10) for meals.`;
+  } else if (total > stip * 0.9) {
+    adv.style.background = '#fff3cd'; adv.style.borderLeft = '4px solid #c9963a';
+    adv.innerHTML = `⚠️ <strong>Risky budget.</strong> You have spent M${total} (${Math.round(total/stip*100)}%). Reduce vendor meals and skip entertainment this month.`;
+  } else {
+    adv.style.background = '#f0faf8'; adv.style.borderLeft = '4px solid #0a7b6b';
+    adv.innerHTML = `✅ <strong>Good budget.</strong> You have spent M${total} (${Math.round(total/stip*100)}%) — M${stip-total} remaining. Keep it up!`;
+  }
+}
+
+function setMeter(fillId, pctId, val, total, color) {
+  const pct = Math.min(100, Math.round((val / total) * 100));
+  const fill = document.getElementById(fillId);
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 70 ? '#c0392b' : color;
+  document.getElementById(pctId).textContent = `M${val} — ${pct}%`;
+}
+
+function clearMeters() {
+  ['mFood','mEnt','mShop'].forEach(id => document.getElementById(id).value = '');
+  ['foodFill','entFill','shopFill'].forEach(id => { document.getElementById(id).style.width='0%'; });
+  ['foodPct','entPct','shopPct'].forEach(id => { document.getElementById(id).textContent='—'; });
+  document.getElementById('meterAdvice').style.display = 'none';
+}
+
+</script>
+</body>
+</html>
